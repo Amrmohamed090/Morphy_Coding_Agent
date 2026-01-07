@@ -2,6 +2,17 @@ import type { Metadata } from "next";
 import { Inter, IBM_Plex_Mono} from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
+import {
+  ClerkProvider,
+  SignInButton,
+  SignUpButton,
+  SignedIn,
+  SignedOut,
+  UserButton,
+} from '@clerk/nextjs'
+import { dark } from '@clerk/themes';
+
+
 
 const inter = Inter({
   variable: "--font-inter",
@@ -25,17 +36,52 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${inter.variable} ${plexMono.variable} antialiased`}
-      >
-        <ThemeProvider 
-        attribute= "class" 
-        defaultTheme="dark"
-        enableSystem
-        disableTransitionOnChange>{children}</ThemeProvider>
-        {children}
-      </body>
-    </html>
+    <ClerkProvider   appearance={{
+     theme: dark,
+   }}
+>
+      <html lang="en" suppressHydrationWarning>
+        <body
+          className={`${inter.variable} ${plexMono.variable} antialiased`}
+        >
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="dark"
+            disableTransitionOnChange
+          >
+            {/* Header/Navigation */}
+            <header className="border-b p-4">
+              <div className="container mx-auto flex justify-between items-center">
+                <h1 className="text-xl font-bold">Your App Name</h1>
+                
+                <div className="flex gap-2 items-center">
+                  <SignedOut>
+                    <SignInButton>
+                      <button className="bg-white text-black p-2 rounded-2xl">
+                        Sign In
+                      </button>
+                    </SignInButton>
+                    <SignUpButton>
+                      <button className="bg-rose-500 text-white p-2 rounded-2xl">
+                        Sign Up
+                      </button>
+                    </SignUpButton>
+                  </SignedOut>
+                  <SignedIn>
+                    <UserButton />
+                  </SignedIn>
+                </div>
+              </div>
+            </header>
+
+            {/* Main Content */}
+            <main>
+              {children}
+            </main>
+          </ThemeProvider>
+        </body>
+      </html>
+    </ClerkProvider>
+
   );
 }
